@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<title>Dress Preview</title>
+
+<style>
+body {
+  font-family: sans-serif;
+}
+
+.controls {
+  margin-bottom: 20px;
+}
+
+.model {
+  position: relative;
+  width: 252px;
+  height: 462px; /* висота силуету */
+}
+
+/* Силует */
+.silhouette {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 252px;
+  height: 462px;
+}
+
+/* Топ */
+.top {
+  position: absolute;
+  top: 64px;
+  left: 60px;
+  width: 120px;
+  height: 135px;
+}
+
+/* Спідниця */
+.skirt-container {
+  position: absolute;
+  top: 156px; /* талія */
+  left: 78px;
+  width: 81px;
+}
+
+/* ВАЖЛИВО: змінюємо саме картинку */
+.skirt {
+  width: 81px;
+  height: 50px; /* стартове значення */
+  object-fit: fill;
+  transform-origin: top;
+  transition: height 0.3s ease;
+}
+</style>
+</head>
+
+<body>
+
+<div class="controls">
+  <label>
+    Зріст (см):
+    <input type="number" id="height" value="170">
+  </label>
+  <br><br>
+  <label>
+    Довжина сукні (см):
+    <input type="number" id="dressLength" value="100">
+  </label>
+  <br><br>
+  <button onclick="updateDress()">Оновити</button>
+</div>
+
+<div class="model">
+  <img src="silhouette.png" class="silhouette">
+  <img src="top.png" class="top">
+  <div class="skirt-container">
+    <img src="skirt.png" class="skirt" id="skirt">
+  </div>
+</div>
+
+<script>
+function updateDress() {
+  let height = Number(document.getElementById("height").value);
+  let dressLength = Number(document.getElementById("dressLength").value);
+
+  // Параметри моделі
+  let modelHeightPx = 462;
+  let waistPx = 156;
+  let topLengthCm = 40;
+
+  // Перевірка (щоб не було ділення на 0)
+  if (height <= 0) return;
+
+  // px в 1 см
+  let pxPerCm = modelHeightPx / height;
+
+  // Довжина спідниці
+  let skirtLengthCm = dressLength - topLengthCm;
+  if (skirtLengthCm < 0) skirtLengthCm = 0;
+
+  // Конвертація в px
+  let skirtHeightPx = skirtLengthCm * pxPerCm;
+
+  // Максимум — до низу моделі
+  let maxSkirtPx = modelHeightPx - waistPx;
+
+  // Мінімум — щоб не зникла
+  let minSkirtPx = 10;
+
+  // Фінальна висота
+  let finalHeight = Math.max(minSkirtPx, Math.min(skirtHeightPx, maxSkirtPx));
+
+  // Застосування
+  document.getElementById("skirt").style.height = finalHeight + "px";
+}
+
+// щоб одразу застосувалось при відкритті
+updateDress();
+</script>
+
+</body>
+</html>
